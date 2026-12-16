@@ -1,11 +1,12 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gaji Terenkripsi VeilPay — BSC Testnet</title>
-<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.55;color:#14201a;background:#f7faf8}.card{background:#fff;border:1px solid #d8e4dc;border-radius:16px;padding:24px}button{background:#0b6b3a;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;margin:6px 6px 6px 0}button:disabled{background:#9db8a8;cursor:not-allowed}code{word-break:break-all;background:#eef4f0;padding:2px 5px;border-radius:5px}#log{white-space:pre-wrap;word-break:break-all;background:#0f1f16;color:#c9f2d8;padding:16px;border-radius:12px;min-height:140px}.warn{background:#fff7e0;border:1px solid #e5cf8a;padding:12px;border-radius:10px}</style></head>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.55;color:#14201a;background:#f7faf8}.card{background:#fff;border:1px solid #d8e4dc;border-radius:16px;padding:24px}button{background:#0b6b3a;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;margin:6px 6px 6px 0}button:disabled{background:#9db8a8;cursor:not-allowed}code{word-break:break-all;background:#eef4f0;padding:2px 5px;border-radius:5px}#log{white-space:pre-wrap;word-break:break-all;background:#0f1f16;color:#c9f2d8;padding:16px;border-radius:12px;min-height:140px}.warn{background:#fff7e0;border:1px solid #e5cf8a;padding:12px;border-radius:10px}</style>
+<script type="importmap">{"imports":{"viem":"https://esm.sh/viem@2.58.13","viem/chains":"https://esm.sh/viem@2.58.13/chains"}}</script></head>
 <body><div class="card"><h1>🛡️ VeilPay — gaji terenkripsi run 1</h1>
 <p>BNB Smart Chain <b>Testnet</b> (chain 97). Gaji dienkripsi di browser ini via Zama SDK resmi (<code>@zama-fhe/sdk@3.9.2</code>, preset <code>bscTestnet</code>, relayer testnet) — nominal tidak pernah tampil di transaksi/event. Halaman tidak meminta seed phrase/private key; tiap tombol satu transaksi yang kamu setujui di MetaMask.</p>
 <p>VeilPay: <code>0x2d78729d1a2f65927dd535f67d09d71d0fcedcb5</code> · run 1 sudah terdanai 10 cUSDCMock.<br>
 Gaji demo: karyawan 1 = 2, karyawan 2 = 3, karyawan 3 = 4 (total 9). Karyawan demo adalah akun-akun MetaMask Gabe sendiri — jujur, bukan orang lain.</p>
-<div class="warn">Urutan employer: Hubungkan → (opsional tapi disarankan) kirim gas 0,005 tBNB ke karyawan 1 &amp; 2 untuk klaim mereka → Submit gaji 1, 2, 3 berurutan → Finalize. Enkripsi bisa 30–120 detik per gaji. Jangan klik ulang langkah yang sudah sukses; bila gagal berhenti dan kirim log ke Hanif.<br>
+<div class="warn">Urutan employer: Hubungkan → (opsional tapi disarankan) kirim gas 0,005 tBNB ke karyawan 1 &amp; 2 untuk klaim mereka → Submit gaji 1, 2, 3 berurutan → Finalize. Tombol aktif otomatis mengikuti state on-chain setelah Hubungkan. Enkripsi bisa 30–120 detik per gaji. Jangan klik ulang langkah yang sudah sukses; bila gagal berhenti dan kirim log ke Hanif.<br>
 Klaim: setelah finalize, ganti akun MetaMask ke karyawan, refresh halaman, Hubungkan, lalu Klaim gaji. Ulangi per karyawan.</div>
 <p>
 <button id="connect">1. Hubungkan wallet + BSC Testnet</button>
@@ -17,5 +18,188 @@ Klaim: setelah finalize, ganti akun MetaMask ke karyawan, refresh halaman, Hubun
 <button id="finalize" disabled>6. Finalize run 1</button>
 <button id="claim" disabled>Klaim gaji (akun karyawan)</button>
 </p>
-<div id="log">Siap. Buka halaman ini di Chrome yang ada MetaMask-nya, akun employer aktif.</div></div>
-<script type="importmap">{"imports":{"viem":"https://esm.sh/viem@2.58.13","viem/chains":"https://esm.sh/viem@2.58.13/chains"}}</script><script type="module" src="./veilpay-salary.js"></script></body></html>
+<div id="log">Memuat…</div></div>
+<script>
+"use strict";
+// Halaman ini sengaja TANPA impor modul di awal: tombol Hubungkan/gas/finalize/klaim
+// memakai window.ethereum langsung. Zama SDK baru dimuat (dynamic import) saat
+// tombol Submit gaji diklik, supaya kegagalan CDN tidak membekukan seluruh halaman.
+var EMPLOYER = "0x41cad240569f30fc4eb98568fb64a9a72f01e140";
+var VEILPAY = "0x2d78729d1a2f65927dd535f67d09d71d0fcedcb5";
+var EMPLOYEES = [
+  { label: "Karyawan 1 (akun MetaMask baru Gabe)", addr: "0x2a9f46fa33b4185a276e5c90589f45a00d6db122", salary: 2000000n },
+  { label: "Karyawan 2 (akun impor Gabe)", addr: "0xb9d108eb321ec21510d2a275e522c31ee71bfa70", salary: 3000000n },
+  { label: "Karyawan 3 (wallet employer sendiri)", addr: EMPLOYER, salary: 4000000n }
+];
+var SEL = { submitSalary: "0x5444090a", finalizeRun: "0xad10bb52", claimSalary: "0x49ffe225",
+            runInfo: "0xb24fd29b", hasSalary: "0x761a6ff1", hasClaimed: "0x873f6f9e" };
+var logEl = document.getElementById("log");
+var btn = {};
+["connect","gas1","gas2","sub1","sub2","sub3","finalize","claim"].forEach(function(id){ btn[id] = document.getElementById(id); });
+var account = null, sdk = null, state = null;
+function log(m){ logEl.textContent += "\n" + m; }
+window.addEventListener("error", function(e){ log("⚠️ Error halaman: " + (e.message || e.type)); });
+window.addEventListener("unhandledrejection", function(e){ log("⚠️ Error async: " + ((e.reason && e.reason.message) || e.reason)); });
+function rpc(method, params){ return window.ethereum.request({ method: method, params: params }); }
+function pad32(hex){ return hex.replace(/^0x/, "").padStart(64, "0"); }
+function encUint(v){ return pad32(BigInt(v).toString(16)); }
+function encAddr(a){ return pad32(a.toLowerCase()); }
+function encBytes(hex){
+  var h = hex.replace(/^0x/, "");
+  var len = h.length / 2;
+  var padded = h.padEnd(Math.ceil(len / 32) * 64, "0");
+  return encUint(len) + padded;
+}
+async function ethCall(data){
+  return rpc("eth_call", [{ to: VEILPAY, data: data }, "latest"]);
+}
+function word(hex, i){ return BigInt("0x" + hex.replace(/^0x/, "").slice(i * 64, (i + 1) * 64)); }
+
+async function readRun(){
+  var infoHex = await ethCall(SEL.runInfo + encUint(1));
+  var info = { employeeCount: Number(word(infoHex, 0)), finalized: word(infoHex, 1) !== 0n, exists: word(infoHex, 2) !== 0n };
+  log("State run 1: employeeCount=" + info.employeeCount + " finalized=" + info.finalized + " exists=" + info.exists);
+  info.employees = [];
+  for (var i = 0; i < EMPLOYEES.length; i++){
+    var e = EMPLOYEES[i];
+    var has = word(await ethCall(SEL.hasSalary + encUint(1) + encAddr(e.addr)), 0) !== 0n;
+    var claimed = word(await ethCall(SEL.hasClaimed + encUint(1) + encAddr(e.addr)), 0) !== 0n;
+    var bal = BigInt(await rpc("eth_getBalance", [e.addr, "latest"]));
+    log(e.label + ": hasSalary=" + has + " hasClaimed=" + claimed + " saldo=" + (Number(bal) / 1e18) + " tBNB");
+    info.employees.push({ has: has, claimed: claimed, bal: bal });
+  }
+  state = info;
+  refreshButtons();
+  return info;
+}
+function refreshButtons(){
+  if (!account || !state) return;
+  var isEmployer = account === EMPLOYER;
+  var empIdx = EMPLOYEES.findIndex(function(e){ return e.addr === account; });
+  btn.gas1.disabled = !(isEmployer && !state.finalized && state.employees[0].bal === 0n);
+  btn.gas2.disabled = !(isEmployer && !state.finalized && state.employees[1].bal === 0n);
+  for (var i = 0; i < 3; i++){
+    btn["sub" + (i + 1)].disabled = !(isEmployer && !state.finalized && !state.employees[i].has);
+  }
+  btn.finalize.disabled = !(isEmployer && !state.finalized && state.employees.every(function(e){ return e.has; }));
+  btn.claim.disabled = !(empIdx >= 0 && state.finalized && state.employees[empIdx].has && !state.employees[empIdx].claimed);
+}
+
+async function waitReceipt(hash){
+  for (var i = 0; i < 90; i++){
+    var r = await rpc("eth_getTransactionReceipt", [hash]);
+    if (r){
+      if (r.status === "0x1"){ log("✅ Sukses di block " + parseInt(r.blockNumber, 16) + " · gasUsed " + parseInt(r.gasUsed, 16)); return r; }
+      throw new Error("Transaksi revert: " + hash);
+    }
+    await new Promise(function(res){ setTimeout(res, 2000); });
+  }
+  throw new Error("Receipt belum muncul 3 menit — jangan kirim ulang, kirim tx ke Hanif: " + hash);
+}
+async function sendTx(label, tx){
+  log("Mengirim " + label + "… setujui di MetaMask.");
+  var hash = await rpc("eth_sendTransaction", [tx]);
+  log(label + " tx: " + hash);
+  log("Explorer: https://testnet.bscscan.com/tx/" + hash);
+  await waitReceipt(hash);
+  return hash;
+}
+
+btn.connect.onclick = async function(){
+  try {
+    if (!window.ethereum) throw new Error("MetaMask tidak terdeteksi di browser ini. Buka halaman ini di Chrome yang ada ekstensi MetaMask-nya.");
+    log("Meminta akun ke MetaMask…");
+    var accounts = await rpc("eth_requestAccounts", []);
+    account = (accounts[0] || "").toLowerCase();
+    try { await rpc("wallet_switchEthereumChain", [{ chainId: "0x61" }]); }
+    catch (e) {
+      if (e && e.code === 4902) await rpc("wallet_addEthereumChain", [{ chainId: "0x61", chainName: "BNB Smart Chain Testnet", nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 }, rpcUrls: ["https://data-seed-prebsc-1-s1.binance.org:8545"], blockExplorerUrls: ["https://testnet.bscscan.com"] }]);
+      else throw e;
+    }
+    var chain = await rpc("eth_chainId", []);
+    if (chain !== "0x61") throw new Error("Jaringan bukan BSC Testnet (97). Berhenti.");
+    var bal = await rpc("eth_getBalance", [account, "latest"]);
+    logEl.textContent = "Terhubung: " + account + "\nSaldo: " + (Number(BigInt(bal)) / 1e18) + " tBNB\nJaringan: BSC Testnet (97)";
+    var isEmployer = account === EMPLOYER;
+    var isEmployee = EMPLOYEES.some(function(e){ return e.addr === account; });
+    log(isEmployer ? "Peran: employer — tombol gas/submit/finalize aktif mengikuti state di bawah." : isEmployee ? "Peran: karyawan — tombol klaim aktif setelah run finalize." : "Alamat ini bukan employer/karyawan demo. Berhenti — ganti akun MetaMask.");
+    await readRun();
+  } catch (e) { log("Gagal hubungkan: " + ((e && e.message) || e)); }
+};
+
+async function fundGas(idx){
+  var e = EMPLOYEES[idx];
+  try {
+    btn["gas" + (idx + 1)].disabled = true;
+    await sendTx("gas-karyawan" + (idx + 1), { from: account, to: e.addr, value: "0x" + (5000000000000000n).toString(16) });
+    await readRun();
+  } catch (err) { log("Gagal gas: " + ((err && err.message) || err) + "\nBerhenti, kirim log ke Hanif."); refreshButtons(); }
+}
+btn.gas1.onclick = function(){ fundGas(0); };
+btn.gas2.onclick = function(){ fundGas(1); };
+
+async function loadSdk(){
+  if (sdk) return sdk;
+  log("Memuat Zama SDK dari CDN (esm.sh)…");
+  var timeout = new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("Timeout 90 detik memuat SDK dari CDN. Cek koneksi lalu klik lagi.")); }, 90000); });
+  var mods = await Promise.race([Promise.all([
+    import("https://esm.sh/viem@2.58.13"),
+    import("https://esm.sh/viem@2.58.13/chains"),
+    import("https://esm.sh/@zama-fhe/sdk@3.9.2?external=viem"),
+    import("https://esm.sh/@zama-fhe/sdk@3.9.2/web?external=viem"),
+    import("https://esm.sh/@zama-fhe/sdk@3.9.2/viem?external=viem"),
+    import("https://esm.sh/@zama-fhe/sdk@3.9.2/chains?external=viem")
+  ]), timeout]);
+  var viem = mods[0], viemChains = mods[1];
+  var publicClient = viem.createPublicClient({ chain: viemChains.bscTestnet, transport: viem.http("https://bsc-testnet-rpc.publicnode.com") });
+  var walletClient = viem.createWalletClient({ chain: viemChains.bscTestnet, transport: viem.custom(window.ethereum) });
+  var config = mods[4].createConfig({ chains: [mods[5].bscTestnet], publicClient: publicClient, walletClient: walletClient, relayers: { 97: mods[3].web({ offloadEncrypt: false }) } });
+  sdk = new mods[2].ZamaSDK(config);
+  log("Zama SDK siap.");
+  return sdk;
+}
+
+async function submit(idx){
+  var e = EMPLOYEES[idx];
+  var id = "sub" + (idx + 1);
+  try {
+    btn[id].disabled = true;
+    var s = await loadSdk();
+    log("Mengenkripsi gaji " + e.label + " via Zama SDK (relayer testnet)… bisa 30-120 detik, jangan tutup halaman.");
+    var enc = await s.encrypt({ values: [{ value: e.salary, type: "euint64" }], contractAddress: VEILPAY, userAddress: account });
+    var handle = enc.encryptedValues[0];
+    log("Enkripsi selesai. Handle: " + handle);
+    var data = SEL.submitSalary + encUint(1) + encAddr(e.addr) + pad32(handle) + encUint(128) + encBytes(enc.inputProof);
+    await sendTx("submitSalary-karyawan" + (idx + 1), { from: account, to: VEILPAY, data: data });
+    await readRun();
+    if (state.employees.every(function(x){ return x.has; })) log("Ketiga gaji masuk. Lanjut klik Finalize.");
+  } catch (err) {
+    log("Gagal submit karyawan " + (idx + 1) + ": " + ((err && err.message) || err));
+    log("Berhenti di sini, kirim log ke Hanif. Jangan klik ulang sebelum dicek.");
+    try { await readRun(); } catch (_) { refreshButtons(); }
+  }
+}
+btn.sub1.onclick = function(){ submit(0); };
+btn.sub2.onclick = function(){ submit(1); };
+btn.sub3.onclick = function(){ submit(2); };
+
+btn.finalize.onclick = async function(){
+  try {
+    btn.finalize.disabled = true;
+    await sendTx("finalizeRun", { from: account, to: VEILPAY, data: SEL.finalizeRun + encUint(1) });
+    await readRun();
+    log("🎉 Run 1 finalized. Klaim: ganti akun MetaMask ke tiap karyawan, refresh halaman, Hubungkan, lalu Klaim gaji. Employer sendiri juga karyawan 3 — tombol Klaim aktif untuk akun ini.");
+  } catch (err) { log("Gagal finalize: " + ((err && err.message) || err) + "\nBerhenti, kirim log ke Hanif."); refreshButtons(); }
+};
+
+btn.claim.onclick = async function(){
+  try {
+    btn.claim.disabled = true;
+    await sendTx("claimSalary", { from: account, to: VEILPAY, data: SEL.claimSalary + encUint(1) });
+    await readRun();
+    log("🎉 Klaim selesai untuk " + account + ". Ganti akun MetaMask untuk karyawan berikutnya, refresh, Hubungkan, Klaim.");
+  } catch (err) { log("Gagal klaim: " + ((err && err.message) || err) + "\nBerhenti, kirim log ke Hanif."); refreshButtons(); }
+};
+
+logEl.textContent = "Siap. Klik 1. Hubungkan wallet + BSC Testnet (akun employer aktif di MetaMask).";
+</script></body></html>
