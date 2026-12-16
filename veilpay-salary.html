@@ -1,0 +1,21 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gaji Terenkripsi VeilPay — BSC Testnet</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;line-height:1.55;color:#14201a;background:#f7faf8}.card{background:#fff;border:1px solid #d8e4dc;border-radius:16px;padding:24px}button{background:#0b6b3a;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;margin:6px 6px 6px 0}button:disabled{background:#9db8a8;cursor:not-allowed}code{word-break:break-all;background:#eef4f0;padding:2px 5px;border-radius:5px}#log{white-space:pre-wrap;word-break:break-all;background:#0f1f16;color:#c9f2d8;padding:16px;border-radius:12px;min-height:140px}.warn{background:#fff7e0;border:1px solid #e5cf8a;padding:12px;border-radius:10px}</style></head>
+<body><div class="card"><h1>🛡️ VeilPay — gaji terenkripsi run 1</h1>
+<p>BNB Smart Chain <b>Testnet</b> (chain 97). Gaji dienkripsi di browser ini via Zama SDK resmi (<code>@zama-fhe/sdk@3.9.2</code>, preset <code>bscTestnet</code>, relayer testnet) — nominal tidak pernah tampil di transaksi/event. Halaman tidak meminta seed phrase/private key; tiap tombol satu transaksi yang kamu setujui di MetaMask.</p>
+<p>VeilPay: <code>0x2d78729d1a2f65927dd535f67d09d71d0fcedcb5</code> · run 1 sudah terdanai 10 cUSDCMock.<br>
+Gaji demo: karyawan 1 = 2, karyawan 2 = 3, karyawan 3 = 4 (total 9). Karyawan demo adalah akun-akun MetaMask Gabe sendiri — jujur, bukan orang lain.</p>
+<div class="warn">Urutan employer: Hubungkan → (opsional tapi disarankan) kirim gas 0,005 tBNB ke karyawan 1 &amp; 2 untuk klaim mereka → Submit gaji 1, 2, 3 berurutan → Finalize. Enkripsi bisa 30–120 detik per gaji. Jangan klik ulang langkah yang sudah sukses; bila gagal berhenti dan kirim log ke Hanif.<br>
+Klaim: setelah finalize, ganti akun MetaMask ke karyawan, refresh halaman, Hubungkan, lalu Klaim gaji. Ulangi per karyawan.</div>
+<p>
+<button id="connect">1. Hubungkan wallet + BSC Testnet</button>
+<button id="gas1" disabled>2a. Gas 0,005 tBNB → karyawan 1</button>
+<button id="gas2" disabled>2b. Gas 0,005 tBNB → karyawan 2</button>
+<button id="sub1" disabled>3. Submit gaji karyawan 1 (2)</button>
+<button id="sub2" disabled>4. Submit gaji karyawan 2 (3)</button>
+<button id="sub3" disabled>5. Submit gaji karyawan 3 (4)</button>
+<button id="finalize" disabled>6. Finalize run 1</button>
+<button id="claim" disabled>Klaim gaji (akun karyawan)</button>
+</p>
+<div id="log">Siap. Buka halaman ini di Chrome yang ada MetaMask-nya, akun employer aktif.</div></div>
+<script type="importmap">{"imports":{"viem":"https://esm.sh/viem@2.58.13","viem/chains":"https://esm.sh/viem@2.58.13/chains"}}</script><script type="module" src="./veilpay-salary.js"></script></body></html>
