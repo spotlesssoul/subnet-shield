@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Subnet Shield — mixed</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:2rem;background:#0f1420;color:#e8ecf4}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #334;padding:.4rem .6rem;text-align:left}
+.bar{display:flex;align-items:center;gap:.6rem;margin:.3rem 0}
+.bar span{width:9rem}.track{flex:1;background:#223;height:1rem;border-radius:.3rem}
+.fill{background:#e5534b;height:100%;border-radius:.3rem}
+small{color:#9aa7bd}
+</style></head><body>
+<h1>🛡️ Subnet Shield</h1>
+<p>Scenario <b>mixed</b> · 30 tempos ·
+28 miners · 10 validators<br>
+<small>Synthetic local simulation — no live chain data.</small></p>
+<h2>Risk by actor</h2><div class="bar"><span>miner:1</span><div class="track"><div class="fill" style="width:100%"></div></div><b>100.0</b></div>
+<div class="bar"><span>miner:12</span><div class="track"><div class="fill" style="width:100%"></div></div><b>100.0</b></div>
+<div class="bar"><span>miner:19</span><div class="track"><div class="fill" style="width:100%"></div></div><b>100.0</b></div>
+<div class="bar"><span>validator:1</span><div class="track"><div class="fill" style="width:100%"></div></div><b>100.0</b></div>
+<div class="bar"><span>validator:2</span><div class="track"><div class="fill" style="width:100%"></div></div><b>100.0</b></div>
+<div class="bar"><span>validator:3</span><div class="track"><div class="fill" style="width:100%"></div></div><b>100.0</b></div>
+<div class="bar"><span>validator:9</span><div class="track"><div class="fill" style="width:100%"></div></div><b>99.9</b></div>
+<div class="bar"><span>miner:24</span><div class="track"><div class="fill" style="width:91%"></div></div><b>91.0</b></div>
+<div class="bar"><span>miner:25</span><div class="track"><div class="fill" style="width:91%"></div></div><b>91.0</b></div>
+<div class="bar"><span>miner:26</span><div class="track"><div class="fill" style="width:91%"></div></div><b>91.0</b></div>
+<div class="bar"><span>miner:27</span><div class="track"><div class="fill" style="width:91%"></div></div><b>91.0</b></div>
+<div class="bar"><span>miner:5</span><div class="track"><div class="fill" style="width:70%"></div></div><b>70.0</b></div>
+<div class="bar"><span>validator:8</span><div class="track"><div class="fill" style="width:65%"></div></div><b>65.0</b></div>
+<h2>Findings</h2>
+<table><tr><th>Actor</th><th>Detector</th><th>Score</th><th>Severity</th><th>Evidence</th></tr>
+<tr><td>miner:1</td><td>collusion_boost</td><td>100.0</td><td>high</td><td>top-validator mean weight 0.1188 is 24.8x the median validator weight 0.0048</td></tr>
+<tr><td>miner:12</td><td>collusion_boost</td><td>100.0</td><td>high</td><td>top-validator mean weight 0.1191 is 19.7x the median validator weight 0.0060</td></tr>
+<tr><td>miner:19</td><td>collusion_boost</td><td>100.0</td><td>high</td><td>top-validator mean weight 0.1212 is 17.7x the median validator weight 0.0069</td></tr>
+<tr><td>validator:1</td><td>collusion_ring</td><td>100.0</td><td>high</td><td>weight mass 0.362 on boosted miners [1, 12, 19], 20.9x peer median</td></tr>
+<tr><td>validator:2</td><td>collusion_ring</td><td>100.0</td><td>high</td><td>weight mass 0.358 on boosted miners [1, 12, 19], 20.7x peer median</td></tr>
+<tr><td>validator:3</td><td>collusion_ring</td><td>100.0</td><td>high</td><td>weight mass 0.357 on boosted miners [1, 12, 19], 20.6x peer median</td></tr>
+<tr><td>validator:9</td><td>weight_copying</td><td>99.9</td><td>high</td><td>cosine 0.99999 vs validator:0 previous-tempo weights (threshold 0.995)</td></tr>
+<tr><td>miner:24</td><td>sybil_clone</td><td>91.0</td><td>high</td><td>output correlation &gt;= 0.97 with miners [25, 26, 27]</td></tr>
+<tr><td>miner:25</td><td>sybil_clone</td><td>91.0</td><td>high</td><td>output correlation &gt;= 0.97 with miners [24, 26, 27]</td></tr>
+<tr><td>miner:26</td><td>sybil_clone</td><td>91.0</td><td>high</td><td>output correlation &gt;= 0.97 with miners [24, 25, 27]</td></tr>
+<tr><td>miner:27</td><td>sybil_clone</td><td>91.0</td><td>high</td><td>output correlation &gt;= 0.97 with miners [24, 25, 26]</td></tr>
+<tr><td>miner:5</td><td>lazy_miner</td><td>70.0</td><td>medium</td><td>identical output 0.30 for 30 tempos (zero variance)</td></tr>
+<tr><td>validator:8</td><td>lazy_validator</td><td>65.0</td><td>medium</td><td>weight vector unchanged for 30 tempos</td></tr></table>
+</body></html>
